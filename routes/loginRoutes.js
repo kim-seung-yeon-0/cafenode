@@ -1,14 +1,11 @@
 const express = require("express");
 const router = express.Router();
-const {
-  getRegister,
-  registerUser,
-  getLogin,
-  loginUser,
-  logout,
-} = require("../controllers/loginController");
+const auth = require("../controllers/loginController");
 
-router.route("/login").get(getLogin).post(loginUser);
-router.route("/register").get(getRegister).post(registerUser);
-router.route("/logout").get(logout);
+router.get("/auth/me", auth.me);
+router.post("/auth/register", auth.registerUser);
+router.post("/auth/login", auth.loginUser);
+router.get("/auth/kakao", auth.kakaoStart);
+router.get("/auth/kakao/callback", auth.kakaoCallback);
+router.post("/auth/logout", auth.logout);
 module.exports = router;

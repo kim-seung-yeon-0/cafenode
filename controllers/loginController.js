@@ -2,85 +2,80 @@ const asyncHandler = require("express-async-handler");
 const User = require("../models/userModel");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const path = require("node:path");
-require("dotenv").config({ path: path.join(__dirname, "..", ".env") });
-const jwtSecret = process.env.JWT_SECRET;
-if (!jwtSecret) {
-  throw new Error("JWT_SECRET을 sqlite/.env 또는 환경변수로 설정해 주세요.");
-}
+const crypto = require("node:crypto");
 
-/**
- * 사용자 등록
- */
-
-//@desc Register Page
-//@route GET /register
-const getRegister = (req, res) => {
-  res.render("register");
+const cookieOptions = { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" };
+const publicUser = (user) => ({ id: user.id, username: user.username, profileImage: user.profileImage || null });
+const issueSession = (res, user) => {
+  const token = jwt.sign({ id: user.id, username: user.username }, process.env.JWT_SECRET, { expiresIn: "7d" });
+  res.cookie("token", token, { ...cookieOptions, maxAge: 7 * 24 * 60 * 60 * 1000 });
 };
 
-// @desc Register user
-// @route POST /register
 const registerUser = asyncHandler(async (req, res) => {
-  const { username, password, password2 } = req.body;
-  if (!username || !password || password !== password2) {
-    return res.status(400).send("아이디와 비밀번호를 확인해 주세요.");
+  const username = String(req.body.username || "").trim();
+  const password = String(req.body.password || "");
+  if (username.length < 2 || username.length > 30 || password.length < 8) {
+    return res.status(400).json({ message: "닉네임은 2~30자, 비밀번호는 8자 이상이어야 합니다." });
   }
-
-  if (User.findOne({ username })) {
-    return res.status(409).send("이미 사용 중인 아이디입니다.");
-  }
-
-  const hashedPassword = await bcrypt.hash(password, 10);
-  const user = User.create({ username, password: hashedPassword });
-  return res.status(201).json({
-    message: "Register successful",
-    user: { _id: user._id, username: user.username },
-  });
+  if (password !== req.body.password2) return res.status(400).json({ message: "비밀번호가 일치하지 않습니다." });
+  if (User.findByUsername(username)) return res.status(409).json({ message: "이미 사용 중인 닉네임입니다." });
+  const user = User.createLocal({ username, password: await bcrypt.hash(password, 12) });
+  issueSession(res, user);
+  return res.status(201).json({ user: publicUser(user) });
 });
 
-/**
- * 사용자 로그인 / 로그아웃
- */
-
-//@desc Get login page
-//@route GET /
-const getLogin = (req, res) => {
-  res.render("login");
-};
-
-//@desc Login user
-//@route POST /
 const loginUser = asyncHandler(async (req, res) => {
-  const { username, password } = req.body;
-
-  const user = User.findOne({ username });
-
-  if (!user) {
-    return res.status(401).json({ message: "일치하는 사용자가 없습니다." });
+  const user = User.findByUsername(String(req.body.username || "").trim());
+  if (!user || !user.password || !(await bcrypt.compare(String(req.body.password || ""), user.password))) {
+    return res.status(401).json({ message: "아이디 또는 비밀번호를 확인해 주세요." });
   }
+  issueSession(res, user);
+  return res.json({ user: publicUser(user) });
+});
 
-  const isMatch = await bcrypt.compare(password, user.password);
-
-  if (!isMatch) {
-    return res.status(401).json({ message: "비밀번호가 일치하지 않습니다." });
+const kakaoStart = (req, res) => {
+  if (!process.env.KAKAO_REST_API_KEY || !process.env.KAKAO_REDIRECT_URI) {
+    return res.status(503).json({ message: "카카오 로그인을 사용하려면 KAKAO_REST_API_KEY와 KAKAO_REDIRECT_URI를 설정해 주세요." });
   }
+  const state = crypto.randomBytes(24).toString("hex");
+  res.cookie("kakao_state", state, { ...cookieOptions, maxAge: 10 * 60 * 1000 });
+  const query = new URLSearchParams({ client_id: process.env.KAKAO_REST_API_KEY, redirect_uri: process.env.KAKAO_REDIRECT_URI, response_type: "code", state });
+  return res.redirect(`https://kauth.kakao.com/oauth/authorize?${query}`);
+};
 
-  const token = jwt.sign(
-    { id: user._id, username: user.username },
-    jwtSecret,
-    { expiresIn: "1h" }
-  );
-  res.cookie("token", token, { httpOnly: true, sameSite: "lax" });
-
+const kakaoCallback = asyncHandler(async (req, res) => {
+  const { code, state, error } = req.query;
+  const expectedState = req.cookies.kakao_state;
+  res.clearCookie("kakao_state", cookieOptions);
+  if (error || !code || !expectedState || state !== expectedState) return res.redirect("/?authError=kakao");
+  const tokenResponse = await fetch("https://kauth.kakao.com/oauth/token", {
+    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded;charset=utf-8" },
+    body: new URLSearchParams({ grant_type: "authorization_code", client_id: process.env.KAKAO_REST_API_KEY, redirect_uri: process.env.KAKAO_REDIRECT_URI, code: String(code), ...(process.env.KAKAO_CLIENT_SECRET ? { client_secret: process.env.KAKAO_CLIENT_SECRET } : {}) }),
+  });
+  if (!tokenResponse.ok) return res.redirect("/?authError=kakao");
+  const tokenData = await tokenResponse.json();
+  const profileResponse = await fetch("https://kapi.kakao.com/v2/user/me", { headers: { Authorization: `Bearer ${tokenData.access_token}` } });
+  if (!profileResponse.ok) return res.redirect("/?authError=kakao");
+  const profile = await profileResponse.json();
+  const kakaoId = String(profile.id);
+  const nickname = String(profile.kakao_account?.profile?.nickname || `카카오사용자${kakaoId.slice(-6)}`).slice(0, 30);
+  const user = User.findByKakaoId(kakaoId) || User.createKakao({ kakaoId, username: `${nickname.slice(0, 18)} · ${kakaoId}`, profileImage: profile.kakao_account?.profile?.profile_image_url });
+  issueSession(res, user);
   return res.redirect("/");
 });
 
-// @desc Logout
-// @route GET /logout
-const logout = (req, res) => {
-  res.clearCookie("token", { httpOnly: true, sameSite: "lax" });
-  return res.redirect("/");
+const me = (req, res) => {
+  if (!req.cookies.token) return res.json({ user: null });
+  try {
+    const decoded = jwt.verify(req.cookies.token, process.env.JWT_SECRET);
+    const user = User.findById(decoded.id);
+    if (!user) throw new Error("User no longer exists");
+    return res.json({ user: publicUser(user) });
+  } catch {
+    res.clearCookie("token", cookieOptions);
+    return res.json({ user: null });
+  }
 };
 
-module.exports = { getRegister, registerUser, getLogin, loginUser, logout };
+const logout = (req, res) => { res.clearCookie("token", cookieOptions); return res.json({ ok: true }); };
+module.exports = { registerUser, loginUser, kakaoStart, kakaoCallback, me, logout };

@@ -1,11 +1,15 @@
 {
-  "name": "dongnepick-local-feed",
-  "version": "1.0.0",
+  "name": "dongnepick-sns",
+  "version": "2.0.0",
   "private": true,
-  "description": "동네 소상공인 신메뉴와 이벤트를 공유하는 로컬 리뷰 피드",
+  "description": "동네 가게 홍보와 지역 소식을 나누는 모바일 우선 SNS",
   "main": "app.js",
   "scripts": {
-    "start": "node app.js"
+    "start": "node app.js",
+    "build": "vite build",
+    "report:build": "node scripts/build-report.cjs",
+    "dev:server": "node app.js",
+    "dev:client": "vite --host 0.0.0.0"
   },
   "engines": {
     "node": ">=22.5"
@@ -14,13 +18,15 @@
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.7",
     "dotenv": "^16.4.7",
-    "ejs": "^3.1.10",
     "express": "^4.21.2",
     "express-async-handler": "^1.2.0",
     "jsonwebtoken": "^9.0.2",
-    "method-override": "^3.0.0"
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
   },
-  "allowScripts": {
-    "better-sqlite3@13.2.0": true
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "pptxgenjs": "^4.0.1",
+    "vite": "^5.4.14"
   }
 }
