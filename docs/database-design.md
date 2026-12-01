@@ -25,6 +25,7 @@ erDiagram
     INTEGER id PK
     INTEGER userId FK
     TEXT storeName
+    TEXT region
     TEXT imageUrl
     TEXT caption
     TEXT tags
@@ -65,7 +66,8 @@ erDiagram
 | id | INTEGER | PK, AUTOINCREMENT | 게시물 ID |
 | userId | INTEGER | FK → users.id, 삭제 시 NULL | 작성자 |
 | storeName | TEXT | NOT NULL | 가게 이름 |
-| imageUrl | TEXT | NOT NULL | 사진 URL |
+| region | TEXT | NOT NULL, 기본값 `미지정` | 가게 소재 지역 (현재 서울 4개 구) |
+| imageUrl | TEXT | NOT NULL | 업로드 경로 `/uploads/...`; 기존 샘플 HTTPS URL 호환 |
 | caption | TEXT | NOT NULL | 소식/홍보 본문 |
 | tags | TEXT | NOT NULL | 공백 구분 태그 |
 | createdAt | TEXT | 기본 현재 시각 | 작성 시각 |
@@ -95,6 +97,9 @@ erDiagram
 - 한 회원은 여러 게시물·댓글·좋아요를 가질 수 있습니다.
 - 게시물 삭제 시 댓글과 좋아요를 CASCADE 삭제합니다. 회원 삭제 시 게시물 작성자는 NULL, 댓글/좋아요는 CASCADE 처리합니다.
 - `users.username`, `users.kakaoId`, `likes(postId,userId)`에 유니크 제약이 있습니다.
+- `posts_region_id_idx(region, id DESC)`는 지역별 최신 피드 조회를 지원합니다.
+- 사진은 `public/uploads/`에 저장하고 DB에는 `/uploads/<UUID>.<ext>` 상대 경로를 둡니다.
+- 기존 `posts` 테이블에는 `region` 컬럼을 `미지정` 기본값으로 자동 추가합니다.
 - 연결 시 `PRAGMA foreign_keys = ON`을 설정합니다.
 - 기존 SQLite 파일은 유지하고 누락된 카카오 식별자/프로필 컬럼만 추가합니다.
 

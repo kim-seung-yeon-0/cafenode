@@ -19,7 +19,8 @@ SQLite 파일은 기존 경로인 `config/data/contacts.sqlite`에 생성됩니�
 ## 핵심 기능
 
 - 카카오 OAuth 가입/로그인, 로컬 계정 가입/로그인, 로그아웃
-- 소식 피드, 해시태그/본문 검색, 가게 소식 작성
+- 소식 피드, 해시태그/본문 검색, 서울 4개 구 지역 필터
+- JPG/PNG/WEBP 사진 업로드(최대 5MB), 미리보기, 작성자 전용 게시물 수정/삭제
 - 좋아요, 댓글
 - 작은 화면 대응, 모바일 하단 내비게이션, 터치 친화 폼
 
@@ -33,9 +34,11 @@ SQLite 파일은 기존 경로인 `config/data/contacts.sqlite`에 생성됩니�
 - [샘플 게시물 INSERT SQL](deliverables/DONGNEPICK(게시물 INSERT).sql)
 - [UCASE 및 SEQUENCE](docs/ucase-sequence.md)
 
-PowerPoint 결과보고서는 `npm run report:build`로 생성되며 `deliverables/동네픽_프로젝트_결과보고서_역할수정본.pptx`에 저장됩니다. 팀원은 김승연, 민하연, 소강민, 노경빈이며, 백엔드와 React 화면을 모두 경험하도록 기능별 풀스택 역할로 나눴습니다.
+PowerPoint 결과보고서는 `npm run report:build`로 생성되며 `deliverables/동네픽_프로젝트_결과보고서_기능확장본.pptx`에 저장됩니다. 팀원은 김승연, 민하연, 소강민, 노경빈이며, 백엔드와 React 화면을 모두 경험하도록 기능별 풀스택 역할로 나눴습니다.
 
-SQL 파일은 SQLite용이며, 테이블 정의서 → 샘플 게시물 INSERT 순서로 실행합니다. 테이블 정의서는 기존 데이터를 삭제하지 않고, 샘플 데이터는 같은 게시물을 중복 추가하지 않도록 되어 있습니다. 댓글과 좋아요는 앱에서 로그인한 계정으로 등록합니다.
+SQL 파일은 SQLite용이며, 새 DB에서는 테이블 정의서 → 샘플 게시물 INSERT 순서로 실행합니다. 기존 DB를 사용하면 테이블 정의서 실행 후 앱을 한 번 시작해 `region` 마이그레이션을 적용하고, 샘플 INSERT를 실행하세요. 테이블 정의서는 기존 데이터를 삭제하지 않으며 샘플 데이터는 중복 삽입을 피합니다. 댓글과 좋아요는 앱에서 로그인한 계정으로 등록합니다.
+
+업로드 사진은 `public/uploads/`에 저장되고 DB에는 `/uploads/<UUID>.<ext>` 경로가 들어갑니다. 이전 DB 게시물에는 앱 실행 시 `region` 컬럼이 자동 추가되며 기존 사진 URL은 계속 표시할 수 있습니다.
 
 ## API
 
@@ -47,11 +50,13 @@ SQL 파일은 SQLite용이며, 테이블 정의서 → 샘플 게시물 INSERT �
 | GET | `/api/auth/kakao` | 카카오 인증 시작 |
 | GET | `/api/auth/kakao/callback` | 카카오 콜백 |
 | POST | `/api/auth/logout` | 로그아웃 |
-| GET | `/api/posts?tag=` | 피드 및 검색 |
-| POST | `/api/posts` | 소식 작성 |
+| GET | `/api/posts?tag=&region=` | 지역/키워드 피드 검색 |
+| POST | `/api/posts` | 사진 첨부 소식 작성 (multipart/form-data) |
+| PATCH | `/api/posts/:id` | 본인 소식 수정, 사진 교체 선택 |
+| DELETE | `/api/posts/:id` | 본인 소식 삭제 |
 | POST | `/api/posts/:id/like` | 좋아요 토글 |
 | POST | `/api/posts/:id/comments` | 댓글 등록 |
 
 ## 발표 전 설정/개선
 
-Kakao 앱 키, Redirect URI, 앱 도메인과 동의 항목(닉네임/프로필)을 실제 배포 환경에 맞게 등록하세요. 현재 사진은 외부 HTTPS URL을 사용합니다. 실제 서비스라면 이미지 업로드 저장소, 게시물 수정/삭제, 신고/관리자 검토, 위치 기반 지역 피드, 개인정보 처리 안내와 HTTPS 배포를 추가하는 것이 좋습니다.
+Kakao 앱 키, Redirect URI, 앱 도메인과 동의 항목(닉네임/프로필)을 실제 배포 환경에 맞게 등록하세요. 사진 업로드·지역별 기본 필터·게시물 수정/삭제는 구현되어 있습니다. 실제 서비스라면 지도/반경 검색, 가게 프로필·영업시간, 신고/관리자 검토, 개인정보 처리 안내와 HTTPS 배포를 추가하는 것이 좋습니다.

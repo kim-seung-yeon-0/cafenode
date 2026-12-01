@@ -2,4 +2,6 @@ node_modules/
 .env
 config/data/
 client/dist/
+/public/uploads/*
+!/public/uploads/.gitkeep
 .DS_Store

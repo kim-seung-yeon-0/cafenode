@@ -174,7 +174,7 @@ function slide() { return pptx.addSlide(); }
 
 // 04 — Team roles
 {
-  const s = slide(); header(s, "팀 구성 및 역할 분담", "02  Team", 4, "실제 이름은 발표본에서 교체할 수 있도록 역할 중심으로 구성했습니다.");
+  const s = slide(); header(s, "팀 구성 및 역할 분담", "02  Team", 4, "네 명 모두 기능별 백엔드와 React 화면을 함께 구현하고 통합·리뷰를 공동 진행합니다.");
   const roles = [
     ["김승연", "풀스택 · 회원 인증", "BE: OAuth·JWT·인증 API\nFE: React 가입/로그인 UI\n공통: 요구사항·통합 리뷰", C.orange],
     ["민하연", "풀스택 · 피드/검색", "BE: 피드·검색 API/쿼리\nFE: React 피드·검색 UI\n공통: API 계약·통합 리뷰", C.green],
@@ -232,10 +232,14 @@ function slide() { return pptx.addSlide(); }
   ];
   nodes.forEach((n) => { card(s, n[2], n[3], n[4], 1.12, n[5], n[6]); txt(s, n[0], n[2] + 0.12, n[3] + 0.2, n[4] - 0.24, 0.3, { size: 14, bold: true, align: "center" }); txt(s, n[1], n[2] + 0.12, n[3] + 0.63, n[4] - 0.24, 0.22, { size: 8.5, color: C.text, align: "center" }); });
   line(s, 2.84, 2.88, 3.28, 2.88, C.orange, 1.5, true); line(s, 5.62, 2.88, 6.18, 2.88, C.green, 1.5, true); line(s, 8.72, 2.88, 9.28, 2.88, "B28A37", 1.5, true);
-  card(s, 6.32, 4.25, 2.3, 1.08, C.paper, C.line);
-  txt(s, "Kakao OAuth", 6.52, 4.45, 1.9, 0.28, { size: 13, bold: true, color: C.ink, align: "center" });
-  txt(s, "인가 코드 · 사용자 프로필", 6.5, 4.83, 1.95, 0.2, { size: 8, color: C.muted, align: "center" });
+  card(s, 5.98, 4.25, 2.4, 1.08, C.paper, C.line);
+  txt(s, "Kakao OAuth", 6.18, 4.45, 2.0, 0.28, { size: 13, bold: true, color: C.ink, align: "center" });
+  txt(s, "인가 코드 · 사용자 프로필", 6.14, 4.83, 2.1, 0.2, { size: 8, color: C.muted, align: "center" });
   line(s, 7.48, 3.48, 7.48, 4.18, C.orange, 1.4, true);
+  card(s, 9.08, 4.25, 2.42, 1.08, C.paper, C.line);
+  txt(s, "이미지 저장소", 9.25, 4.45, 2.08, 0.28, { size: 12, bold: true, color: C.ink, align: "center" });
+  txt(s, "public/uploads · 최대 5MB", 9.2, 4.83, 2.18, 0.2, { size: 8, color: C.muted, align: "center" });
+  line(s, 7.48, 3.48, 9.08, 4.55, C.green, 1.2, true);
   pill(s, "RUNTIME", 0.82, 5.88, 1.1, C.peach, C.orange);
   txt(s, "Node.js 22.5+  /  Express 4  /  React 18  /  Vite 5  /  SQLite (node:sqlite)", 2.12, 5.89, 9.7, 0.24, { size: 10, bold: true, color: C.text });
   txt(s, "카카오 REST API 키·Redirect URI는 .env와 Kakao Developers 콘솔에서 별도 설정", 2.12, 6.26, 9.8, 0.22, { size: 9, color: C.muted });
@@ -245,7 +249,7 @@ function slide() { return pptx.addSlide(); }
 {
   const s = slide(); header(s, "DB 설계 · ERD", "04  Database", 7, "4개 핵심 엔티티와 외래키·삭제 정책을 정의했습니다.");
   drawEntity(s, 0.7, 2.02, 2.55, 2.7, "USERS  ·  회원", [{name:"id",key:"PK"},{name:"username",key:"UK"},{name:"password"},{name:"kakaoId",key:"UK"},{name:"profileImage"},{name:"createdAt"}], C.green);
-  drawEntity(s, 4.08, 2.02, 2.55, 2.7, "POSTS  ·  소식", [{name:"id",key:"PK"},{name:"userId",key:"FK"},{name:"storeName"},{name:"imageUrl"},{name:"caption / tags"},{name:"createdAt"}], C.orange);
+  drawEntity(s, 4.08, 2.02, 2.55, 2.7, "POSTS  ·  소식", [{name:"id",key:"PK"},{name:"userId",key:"FK"},{name:"storeName / region"},{name:"imageUrl"},{name:"caption / tags"},{name:"createdAt"}], C.orange);
   drawEntity(s, 8.02, 1.92, 2.1, 2.42, "COMMENTS", [{name:"id",key:"PK"},{name:"postId",key:"FK"},{name:"userId",key:"FK"},{name:"content"},{name:"createdAt"}], "5E7B86");
   drawEntity(s, 10.72, 1.92, 2.1, 2.42, "LIKES", [{name:"id",key:"PK"},{name:"postId",key:"FK"},{name:"userId",key:"FK"},{name:"createdAt"},{name:"UNIQUE pair"}], "B28A37");
   line(s, 3.25, 2.82, 4.02, 2.82, C.green, 1.7); txt(s, "1 : N", 3.34, 2.55, 0.57, 0.18, { size: 8, color: C.green, bold: true, align: "center" });
@@ -264,7 +268,7 @@ function slide() { return pptx.addSlide(); }
   const s = slide(); header(s, "테이블 명세서", "04  Database", 8, "테이블별 목적, 키, 관계 및 데이터 보존 정책");
   const rows = [
     ["USERS", "회원 / 로그인 식별자", "id (PK, 자동증가)\nusername UNIQUE\nkakaoId UNIQUE", "password, profileImage, createdAt", "SNS 계정과 로컬 계정을 한 사용자 테이블로 관리"],
-    ["POSTS", "가게 홍보 게시물", "id (PK)\nuserId (FK → USERS)", "storeName, imageUrl, caption, tags, createdAt", "회원 삭제 시 작성자 NULL; 게시물은 유지"],
+    ["POSTS", "가게 홍보 게시물", "id (PK)\nuserId (FK → USERS)", "storeName, region, imageUrl, caption, tags, createdAt", "작성자 NULL; 수정/삭제는 작성자만"],
     ["COMMENTS", "게시물 댓글", "id (PK)\npostId (FK), userId (FK)", "content, createdAt", "게시물/회원 삭제 시 CASCADE"],
     ["LIKES", "게시물 반응", "id (PK)\npostId (FK), userId (FK)", "createdAt", "(postId, userId) 복합 UNIQUE; 삭제 시 CASCADE"],
   ];
@@ -290,11 +294,12 @@ function slide() { return pptx.addSlide(); }
   const postRows = [
     ["게시물번호", "posts.id", "INTEGER", "PK · 자동증가", "31"],
     ["작성회원번호", "posts.userId", "INTEGER", "FK · 삭제 시 NULL", "12 / NULL"],
-    ["가게명 / 사진", "storeName / imageUrl", "TEXT", "필수 · HTTP(S) URL", "오후의 정원 / https://…"],
-    ["소개글 / 태그", "caption / tags", "TEXT", "각 필수 · 1,000 / 200자", "신메뉴 할인 / #동네카페"],
+    ["가게명 / 지역", "storeName / region", "TEXT", "필수 · 지역 4종", "오후의 정원 / 종로구"],
+    ["사진경로", "posts.imageUrl", "TEXT", "JPG/PNG/WEBP · 5MB 이하", "/uploads/uuid.jpg"],
+    ["소개글 / 태그", "caption / tags", "TEXT", "필수 · 1,000 / 200자", "신메뉴 할인 / #동네카페"],
     ["작성시각", "posts.createdAt", "TEXT", "UTC · DB 기본값", "2026-11-30 12:00:00"],
   ];
-  drawTable(s, 0.67, 4.98, [1.45, 2.4, 1.25, 4.55, 2.15], ["논리명", "물리명", "타입", "규칙", "예시"], postRows, { rowH: 0.32, headH: 0.34, rowSize: 7.4, headSize: 8 });
+  drawTable(s, 0.67, 4.98, [1.45, 2.4, 1.25, 4.55, 2.15], ["논리명", "물리명", "타입", "규칙", "예시"], postRows, { rowH: 0.27, headH: 0.32, rowSize: 7, headSize: 8 });
 }
 
 // 10 — Dictionary interactions/API
@@ -311,15 +316,14 @@ function slide() { return pptx.addSlide(); }
   drawTable(s, 0.68, 1.92, [1.85, 3.0, 1.7, 5.3], ["논리명", "물리명", "타입", "규칙"], rows, { rowH: 0.39, headH: 0.4, rowSize: 8.2, headSize: 8.8 });
   txt(s, "API CONTRACT", 0.73, 4.7, 2.3, 0.23, { size: 10, color: C.orange, bold: true, charSpacing: 1 });
   const apiRows = [
-    ["POST /auth/register", "username, password, password2", "201 user · 400/409 오류"],
-    ["GET /auth/kakao/callback", "code, state", "로그인 쿠키 설정 후 redirect"],
-    ["GET /posts?tag=", "선택 태그", "{ posts: [...] }"],
-    ["POST /posts", "storeName, imageUrl, caption, tags", "201 { id } · 401/400"],
-    ["POST /posts/:id/like", "세션 쿠키", "{ liked: boolean }"],
-    ["POST /posts/:id/comments", "content (1~500자)", "201 { ok: true }"],
+    ["인증", "POST /auth/register, /auth/login", "JWT 쿠키 · 입력/인증 오류 JSON"],
+    ["Kakao", "GET /auth/kakao → callback", "state 검증 후 계정 연결"],
+    ["피드", "GET /posts?tag=&region=", "{ posts, regions }"],
+    ["게시물", "POST/PATCH/DELETE /posts", "사진 multipart · 작성자 권한"],
+    ["반응", "POST /posts/:id/like, /comments", "좋아요 토글 · 댓글 저장"],
   ];
-  drawTable(s, 0.68, 5.02, [3.2, 4.75, 3.9], ["API", "요청", "성공 응답 / 오류"], apiRows, { rowH: 0.26, headH: 0.32, rowSize: 7.2, headSize: 8 });
-  txt(s, "인증 쿠키: HttpOnly · SameSite=Lax · 운영 환경 Secure", 0.72, 7.0, 7.4, 0.15, { size: 7.5, color: C.muted });
+  drawTable(s, 0.68, 5.02, [2.0, 5.25, 4.6], ["기능", "API", "계약 요약"], apiRows, { rowH: 0.29, headH: 0.32, rowSize: 7.4, headSize: 8 });
+  txt(s, "인증 쿠키: HttpOnly · SameSite=Lax · 운영 환경 Secure", 0.72, 6.92, 7.4, 0.15, { size: 7.5, color: C.muted });
 }
 
 // 11 — UCASE
@@ -331,10 +335,10 @@ function slide() { return pptx.addSlide(); }
   card(s, 4.15, 1.92, 8.35, 4.78, C.paper, C.line);
   txt(s, "동네픽 서비스", 4.4, 2.08, 2.0, 0.25, { size: 10, color: C.green, bold: true });
   const cases = [
-    ["소식 조회", 5.1, 2.55, C.sage], ["키워드/태그 검색", 8.65, 2.55, C.sage],
-    ["카카오 가입·로그인", 5.1, 3.55, C.peach], ["로컬 계정 로그인", 8.65, 3.55, C.peach],
-    ["좋아요 / 댓글", 5.1, 4.55, "F5EEDB"], ["소식 작성", 8.65, 4.55, "F5EEDB"],
-    ["로그아웃", 6.9, 5.55, C.pale],
+    ["소식 조회", 5.1, 2.5, C.sage], ["지역/키워드 검색", 8.65, 2.5, C.sage],
+    ["카카오 가입·로그인", 5.1, 3.4, C.peach], ["로컬 가입·로그인", 8.65, 3.4, C.peach],
+    ["좋아요 / 댓글", 5.1, 4.3, "F5EEDB"], ["사진 소식 작성", 8.65, 4.3, "F5EEDB"],
+    ["내 게시물 수정/삭제", 5.1, 5.2, C.pale], ["로그아웃", 8.65, 5.2, C.pale],
   ];
   cases.forEach(([label, x, y, fill]) => { s.addShape(ST.ellipse, { x, y, w: 2.5, h: 0.55, fill: { color: fill }, line: { color: C.line, width: 0.7 } }); txt(s, label, x + 0.08, y + 0.12, 2.34, 0.27, { size: 9, bold: true, align: "center" }); });
   line(s, 3.2, 2.93, 5.05, 2.84, "A7ACA4", 0.9); line(s, 3.2, 2.93, 8.6, 2.84, "A7ACA4", 0.9);
@@ -368,21 +372,23 @@ function slide() { return pptx.addSlide(); }
 
 // 13 — Post sequence
 {
-  const s = slide(); header(s, "SEQUENCE · 동네 소식 게시", "05  Sequence", 13, "인증된 사용자가 글을 등록하고 피드 데이터를 다시 조회하는 흐름");
-  const xs = [1.18, 4.15, 7.2, 10.3, 12.2], labels = ["가게 운영자", "React 화면", "Express API", "로그인 미들웨어", "SQLite"];
-  xs.forEach((x, i) => { card(s, x - 0.83, 1.95, 1.66, 0.58, C.paper, C.line); txt(s, labels[i], x - 0.76, 2.13, 1.52, 0.22, { size: 8.5, bold: true, align: "center" }); line(s, x, 2.53, x, 6.73, "C8CBC3", 1); });
+  const s = slide(); header(s, "SEQUENCE · 사진 첨부 소식 게시", "05  Sequence", 13, "사진 파일을 서버에 저장하고 경로·지역 정보를 DB 및 피드에 반영");
+  const xs = [0.92, 3.18, 5.45, 7.72, 9.98, 12.15], labels = ["가게 운영자", "React 화면", "Express API", "로그인 검증", "SQLite", "파일 저장소"];
+  xs.forEach((x, i) => { card(s, x - 0.75, 1.95, 1.5, 0.58, i === 5 ? C.peach : C.paper, C.line); txt(s, labels[i], x - 0.7, 2.13, 1.4, 0.22, { size: 8, bold: true, align: "center", color: i === 5 ? C.orange : C.green }); line(s, x, 2.53, x, 6.73, "C8CBC3", 1); });
   const steps = [
-    [0, 1, "가게명·사진·소개·태그 입력"], [1, 2, "POST /api/posts + 쿠키"], [2, 3, "JWT 검증 요청"],
-    [3, 4, "회원 ID 확인"], [2, 2, "필수값·길이·URL 검증"], [2, 4, "INSERT 게시물"],
-    [2, 1, "201 Created"], [1, 2, "GET /api/posts"], [2, 4, "게시물·반응 집계 조회"], [2, 0, "새 게시물 피드 표시"],
+    [0, 1, "지역·게시물 내용·사진 선택"], [1, 2, "multipart POST /api/posts + 쿠키"], [2, 3, "JWT 로그인 검증"],
+    [2, 2, "지역·필수값·MIME·5MB 검사"], [2, 5, "UUID 파일을 public/uploads에 저장"],
+    [2, 4, "INSERT: 지역 + /uploads 경로"], [4, 2, "생성된 게시물 ID"], [2, 1, "201 Created"],
+    [1, 2, "GET /api/posts?region=..."], [2, 4, "지역 피드·좋아요·댓글 조회"],
+    [4, 2, "필터된 피드 반환"], [2, 1, "지역 게시물 카드 표시"],
   ];
   steps.forEach((m, i) => {
-    const y = 2.95 + i * 0.36, x1 = xs[m[0]], x2 = xs[m[1]];
+    const y = 2.9 + i * 0.28, x1 = xs[m[0]], x2 = xs[m[1]];
     if (m[0] === m[1]) { line(s, x1, y, x1 + 0.45, y, C.green, 1, true); txt(s, m[2], x1 + 0.48, y - 0.1, 2.1, 0.16, { size: 7.2, color: C.text }); }
     else { line(s, x1, y, x2, y, i === 5 ? C.green : C.orange, 1, true); txt(s, m[2], Math.min(x1, x2) + 0.06, y - 0.17, Math.abs(x2 - x1) - 0.12, 0.15, { size: 7, color: C.text, align: "center" }); }
   });
-  pill(s, "SECURITY", 0.85, 6.83, 1.02, C.peach, C.orange);
-  txt(s, "미로그인 401 · URL 및 본문 서버 검증 · 사진은 현재 외부 URL 방식", 2.02, 6.84, 8.8, 0.18, { size: 8.5, color: C.text });
+  pill(s, "UPLOAD", 0.85, 6.83, 1.02, C.peach, C.orange);
+  txt(s, "JPG/PNG/WEBP · 5MB 이하 · 고유 파일명 · 수정/삭제는 작성자 권한 확인", 2.02, 6.84, 9.5, 0.18, { size: 8.5, color: C.text });
 }
 
 // 14 — Functional specification auth/feed
@@ -390,24 +396,25 @@ function slide() { return pptx.addSlide(); }
   const s = slide(); header(s, "기능정의서 · 회원과 소식 탐색", "06  Functions", 14, "화면 입력, 서버 처리, 정상 결과와 권한을 기능별로 명시");
   const rows = [
     ["카카오 로그인", "인가 code / state", "state 확인 → 토큰 교환\n프로필 조회 → 회원 연결", "HttpOnly JWT 쿠키\n전체 사용자"],
-    ["로컬 가입", "닉네임·비밀번호·확인", "2~30자, 8자 이상\n중복 확인·bcrypt 해시", "가입 후 로그인 상태\n비회원"],
-    ["로컬 로그인", "닉네임·비밀번호", "계정 조회·bcrypt 비교", "쿠키 발급\n전체 사용자"],
-    ["피드 / 검색", "검색어 또는 태그", "가게·본문·태그 필터\n좋아요·댓글 집계", "카드 목록 JSON\n전체 사용자"],
+    ["로컬 가입/로그인", "닉네임·비밀번호", "중복/길이 확인·bcrypt\n해시 비교", "JWT 쿠키\n비회원/회원"],
+    ["피드 / 검색", "검색어·태그·지역", "가게·본문·지역 필터\n좋아요·댓글 집계", "지역 피드 JSON\n전체 사용자"],
+    ["소식 발행", "지역·텍스트·이미지", "MIME·5MB·길이 검증\n파일 저장 + DB 경로", "201 생성\n로그인 회원"],
+    ["소식 수정/삭제", "게시물 ID·필드", "작성자 권한 확인\n사진 교체/연결 데이터 삭제", "본인 글만 처리\n작성 회원"],
     ["로그아웃", "현재 쿠키", "쿠키 만료 처리", "비회원 상태\n로그인 회원"],
   ];
-  drawTable(s, 0.68, 2.0, [1.62, 2.25, 4.55, 2.85], ["기능", "입력", "서버 처리", "결과 / 권한"], rows, { rowH: 0.77, headH: 0.43, rowSize: 8.4, headSize: 9 });
-  card(s, 0.74, 6.17, 11.5, 0.54, C.sage, C.sage);
-  txt(s, "인증 원칙", 0.93, 6.31, 1.1, 0.2, { size: 9, color: C.green, bold: true });
-  txt(s, "JWT 비밀키는 환경변수 · 쿠키는 HttpOnly/SameSite=Lax · 운영 HTTPS에서 Secure", 2.15, 6.29, 9.6, 0.22, { size: 9, color: C.text });
+  drawTable(s, 0.68, 1.9, [1.62, 2.25, 4.55, 2.85], ["기능", "입력", "서버 처리", "결과 / 권한"], rows, { rowH: 0.69, headH: 0.4, rowSize: 7.9, headSize: 8.7 });
+  card(s, 0.74, 6.62, 11.5, 0.38, C.sage, C.sage);
+  txt(s, "인증 원칙", 0.93, 6.72, 1.1, 0.18, { size: 8.5, color: C.green, bold: true });
+  txt(s, "JWT 키는 환경변수 · HttpOnly/SameSite=Lax · 운영 HTTPS에서 Secure", 2.15, 6.71, 9.6, 0.18, { size: 8.5, color: C.text });
 }
 
 // 15 — Functional specification interactions
 {
   const s = slide(); header(s, "기능정의서 · 홍보와 소통", "06  Functions", 15, "가게 운영자가 소식을 발행하고 주민이 발견·반응하는 핵심 기능");
   const features = [
-    ["01", "소식 발행", "가게명 · 사진 URL\n소개글 · 해시태그", "로그인 확인\n필수값 / 글자 수 / HTTP(S) 검증", "게시물 저장 → 피드 새로고침", C.orange],
-    ["02", "좋아요", "게시물 ID\n세션 쿠키", "로그인 확인\n회원+게시물 유효성", "좋아요 토글\n중복은 DB UNIQUE로 방지", C.green],
-    ["03", "댓글", "게시물 ID · 댓글\n1~500자", "로그인 확인\n공백 / 최대 길이 검증", "댓글 저장 → 최신 댓글 표시", "B28A37"],
+    ["01", "사진·지역 발행", "가게명 · 지역\n사진 파일 · 소개 · 태그", "로그인 확인\nJPG/PNG/WEBP · 5MB 이하", "파일 저장 → 경로 기록\n지역 피드에 게시", C.orange],
+    ["02", "좋아요·댓글", "게시물 ID · 반응\n댓글은 1~500자", "로그인 확인\n내용·게시물 유효성", "좋아요 토글 · 댓글 등록\nDB에서 중복 방지", C.green],
+    ["03", "수정·삭제", "내 게시물\n수정 필드·선택 사진", "작성자 ID 대조\n서버 권한 검사", "본인 게시물만 변경\n삭제 시 사진도 정리", "B28A37"],
   ];
   features.forEach((f, i) => {
     const x = 0.7 + i * 4.08;
@@ -423,7 +430,7 @@ function slide() { return pptx.addSlide(); }
 
 // 16 — Screen and mobile
 {
-  const s = slide(); header(s, "화면 구현 · 모바일 브라우저", "06  UI / Mobile", 16, "React 모바일 우선 레이아웃과 터치 사용을 고려한 화면 구성");
+  const s = slide(); header(s, "화면 구현 · 모바일 브라우저", "06  UI / Mobile", 16, "지역 필터, 사진 업로드, 작성자 전용 관리까지 모바일 화면에 연결");
   // Responsive desktop preview
   card(s, 0.72, 1.95, 7.3, 4.7, C.paper, C.line);
   rect(s, 0.72, 1.95, 7.3, 0.48, C.ink, { radius: 0.08 });
@@ -436,9 +443,17 @@ function slide() { return pptx.addSlide(); }
   rect(s, 1.1, 4.14, 1.2, 1.85, "DCE6D9", { radius: 0.08 });
   circle(s, 1.48, 4.55, 0.48, C.gold); rect(s, 1.33, 5.08, 0.75, 0.62, C.green, { radius: 0.05 });
   txt(s, "오후의 정원", 2.5, 4.2, 2.4, 0.22, { size: 10, bold: true });
-  txt(s, "오늘의 디저트와 가게 소식을\n이웃과 함께 나눠요.", 2.5, 4.62, 2.42, 0.62, { size: 9, color: C.text, valign: "top" });
-  txt(s, "#동네카페   #오늘의할인", 2.5, 5.42, 2.45, 0.18, { size: 7.6, color: C.green });
-  txt(s, "♡  12     댓글 3", 2.5, 5.78, 2.45, 0.18, { size: 7.5, color: C.muted });
+  txt(s, "서울 종로구 · 오늘의 동네 소식", 2.5, 4.48, 2.42, 0.18, { size: 7.5, color: C.green, bold: true });
+  txt(s, "오늘의 디저트와 가게 소식을\n이웃과 함께 나눠요.", 2.5, 4.78, 2.42, 0.58, { size: 8.7, color: C.text, valign: "top" });
+  txt(s, "#동네카페   #오늘의할인", 2.5, 5.48, 2.45, 0.18, { size: 7.4, color: C.green });
+  txt(s, "♡  12     댓글 3", 2.5, 5.8, 2.45, 0.18, { size: 7.5, color: C.muted });
+  card(s, 5.52, 3.95, 2.3, 2.25, C.sage, C.sage);
+  txt(s, "새 소식 작성", 5.72, 4.17, 1.9, 0.24, { size: 10, bold: true });
+  txt(s, "지역  서울 종로구", 5.72, 4.58, 1.9, 0.18, { size: 7.5, color: C.text });
+  rect(s, 5.72, 4.92, 1.9, 0.68, C.paper, { line: "D9DED4", radius: 0.06 });
+  txt(s, "＋  사진 선택 · 미리보기", 5.82, 5.15, 1.7, 0.2, { size: 7, color: C.green, bold: true, align: "center" });
+  rect(s, 5.72, 5.76, 1.9, 0.26, C.green, { radius: 0.05 });
+  txt(s, "가게 소식 올리기", 5.82, 5.81, 1.7, 0.15, { size: 7.2, color: C.paper, bold: true, align: "center" });
   // Phone preview
   card(s, 9.0, 1.85, 2.62, 4.95, C.ink, C.ink);
   rect(s, 9.13, 2.03, 2.36, 4.6, C.bg, { radius: 0.13 });
@@ -448,9 +463,10 @@ function slide() { return pptx.addSlide(); }
   txt(s, "가까운 소식을\n찾아보세요", 9.47, 2.88, 1.56, 0.46, { size: 10, bold: true });
   rect(s, 9.3, 3.68, 2.01, 1.8, C.paper, { line: C.line, radius: 0.08 });
   rect(s, 9.43, 3.82, 1.75, 0.72, "DCE6D9", { radius: 0.05 });
-  txt(s, "오후의 정원", 9.44, 4.67, 1.7, 0.19, { size: 8, bold: true });
-  txt(s, "오늘의 디저트 소식", 9.44, 4.98, 1.72, 0.17, { size: 7.2, color: C.text });
-  txt(s, "♡ 12   댓글", 9.44, 5.27, 1.72, 0.15, { size: 6.6, color: C.muted });
+  txt(s, "오후의 정원", 9.44, 4.57, 1.7, 0.19, { size: 8, bold: true });
+  txt(s, "서울 종로구", 9.44, 4.81, 1.72, 0.17, { size: 6.8, color: C.green, bold: true });
+  txt(s, "오늘의 디저트 소식", 9.44, 5.04, 1.72, 0.17, { size: 7.2, color: C.text });
+  txt(s, "♡ 12   댓글", 9.44, 5.29, 1.72, 0.15, { size: 6.6, color: C.muted });
   rect(s, 9.31, 6.28, 2.0, 0.25, C.green, { radius: 0.06 });
   txt(s, "홈     검색     ＋     내 정보", 9.37, 6.32, 1.9, 0.14, { size: 6.2, color: C.paper, align: "center" });
   txt(s, "320px 이상 반응형 · 하단 고정 메뉴 · 세로 카드 · 안전영역 고려", 0.86, 6.9, 8.2, 0.17, { size: 8.7, color: C.green, bold: true });
@@ -461,7 +477,7 @@ function slide() { return pptx.addSlide(); }
   const s = slide(); header(s, "프로젝트 수행 결과 및 점검", "07  Results", 17, "구현 범위와 실제 연동 전에 필요한 설정을 구분해 정리");
   const left = [
     ["01", "설계 산출물", "요구분석 · 기능정의 · ERD\n테이블/데이터 명세 · UCASE\n2개 SEQUENCE 흐름", C.green],
-    ["02", "주요 기능", "React 피드·검색·작성 화면\nExpress 인증·피드 API\nSQLite 좋아요·댓글 데이터", C.orange],
+    ["02", "주요 기능", "지역 피드 · 사진 업로드\n작성자 전용 수정·삭제\n좋아요·댓글 및 인증 API", C.orange],
     ["03", "화면/빌드", "모바일 반응형 레이아웃\n사용자 확인 기준으로 npm run build 성공", "B28A37"],
   ];
   left.forEach((it, i) => infoCard(s, 0.72, 1.95 + i * 1.42, 6.2, 1.16, it[0], it[1], it[2], it[3]));
@@ -500,8 +516,8 @@ function slide() { return pptx.addSlide(); }
   pill(s, "ROADMAP", 7.08, 2.25, 1.12, C.paper, C.green);
   txt(s, "실서비스로 넓히기", 7.08, 2.76, 4.6, 0.37, { size: 17, bold: true });
   const next = [
-    ["01", "사진 파일 업로드 / 썸네일"], ["02", "지역 선택·지도 기반 피드"],
-    ["03", "게시물 수정·삭제·신고"], ["04", "HTTPS 배포·개인정보 안내·백업"],
+    ["01", "지도·반경 기반 동네 탐색"], ["02", "가게 프로필·영업시간"],
+    ["03", "신고·운영자 검토 기능"], ["04", "HTTPS 배포·개인정보 안내·백업"],
   ];
   next.forEach((n, i) => { const y = 3.42 + i * 0.6; pill(s, n[0], 7.1, y, 0.42, C.paper, C.green); txt(s, n[1], 7.72, y + 0.01, 4.1, 0.23, { size: 10, color: C.text, bold: true }); });
   txt(s, "동네의 좋은 발견이 단골과 가게를 잇는 시작이 되도록.", 1.0, 6.12, 10.5, 0.34, { size: 15, color: C.green, bold: true, align: "center" });
@@ -509,7 +525,7 @@ function slide() { return pptx.addSlide(); }
 
 const outDir = path.join(__dirname, "..", "deliverables");
 fs.mkdirSync(outDir, { recursive: true });
-const outFile = path.join(outDir, "동네픽_프로젝트_결과보고서_역할수정본.pptx");
+const outFile = path.join(outDir, "동네픽_프로젝트_결과보고서_기능확장본.pptx");
 pptx.writeFile({ fileName: outFile }).then(() => {
   console.log(`Created ${outFile}`);
 }).catch((error) => {

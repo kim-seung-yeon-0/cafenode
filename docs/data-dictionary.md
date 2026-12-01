@@ -8,7 +8,7 @@
 | 인코딩 | UTF-8 |
 | 키 생성 | 정수 PK는 AUTOINCREMENT, 외부 식별자는 문자열 |
 | 시각 | SQLite `datetime('now')`의 UTC 텍스트 |
-| 입력 원칙 | 문자열 trim 후 필수값/길이 검증, URL은 HTTP(S)만 허용 |
+| 입력 원칙 | 문자열 trim, 필수값/길이 검증, 이미지는 JPG/PNG/WEBP 및 5MB 이하 |
 
 ## 사용자 도메인
 
@@ -28,7 +28,8 @@
 | 게시물번호 | posts.id | INTEGER | 1 이상, 자동 증가 | 31 | 내부 PK |
 | 작성회원번호 | posts.userId | INTEGER | NULL 또는 users.id | 12 | 회원 삭제 시 NULL |
 | 가게명 | posts.storeName | TEXT | 필수, 최대 80자 | 오후의 정원 | 홍보 주체 |
-| 사진주소 | posts.imageUrl | TEXT | 필수 HTTP(S) URL | `https://cdn.example/a.jpg` | 현재 파일 업로드가 아닌 URL 입력 |
+| 가게지역 | posts.region | TEXT | 허용 지역 중 1개 | 서울 종로구 | 현재 서울 종로구·중구·마포구·성동구 |
+| 사진경로 | posts.imageUrl | TEXT | 서버 업로드 후 내부 경로 | `/uploads/uuid.jpg` | 기존 샘플 HTTPS 이미지 호환 |
 | 소개글 | posts.caption | TEXT | 필수, 최대 1,000자 | 오늘의 디저트 할인! | 홍보 내용 |
 | 해시태그 | posts.tags | TEXT | 필수, 최대 200자 | `#동네카페 #오늘할인` | 공백 구분 저장 |
 | 작성시각 | posts.createdAt | TEXT | UTC datetime | `2026-11-30 12:00:00` | DB 기본값 생성 |
@@ -55,7 +56,9 @@
 | POST `/api/auth/register` | `username`, `password`, `password2` | `201 { user }` | `400` 입력오류, `409` 닉네임 중복 |
 | POST `/api/auth/login` | `username`, `password` | `200 { user }`, HttpOnly 쿠키 | `401` 인증 실패 |
 | GET `/api/auth/kakao/callback` | Kakao `code`, `state` | 쿠키 발급 후 홈 redirect | state 또는 Kakao 인증 오류 |
-| GET `/api/posts?tag=` | 선택 검색 문자열 | `{ posts: [...] }` | 빈 목록은 200 |
-| POST `/api/posts` | `storeName`, `imageUrl`, `caption`, `tags` | `201 { id }` | `400` 검증 오류, `401` 비로그인 |
+| GET `/api/posts?tag=&region=` | 선택 검색어와 지역 | `{ posts: [...], regions: [...] }` | 빈 목록은 200 |
+| POST `/api/posts` | multipart `storeName`, `region`, `caption`, `tags`, `image` | `201 { id }` | `400` 검증/파일 오류, `401` 비로그인 |
+| PATCH `/api/posts/:id` | multipart 게시물 필드, 선택 사진 | `{ ok: true }` | `403` 작성자 아님, `404` 없음 |
+| DELETE `/api/posts/:id` | 세션 쿠키 | `{ ok: true }` | 작성자만 삭제 |
 | POST `/api/posts/:id/like` | 세션 쿠키 | `{ liked: boolean }` | `401` 비로그인 |
 | POST `/api/posts/:id/comments` | `content` | `201 { ok: true }` | `400` 길이/내용 오류, `401` 비로그인 |

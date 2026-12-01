@@ -26,12 +26,17 @@ CREATE TABLE IF NOT EXISTS posts (
     id        INTEGER PRIMARY KEY AUTOINCREMENT,
     userId    INTEGER,
     storeName TEXT NOT NULL,
+    region    TEXT NOT NULL DEFAULT '미지정',
     imageUrl  TEXT NOT NULL,
     caption   TEXT NOT NULL,
     tags      TEXT NOT NULL,
     createdAt TEXT NOT NULL DEFAULT (datetime('now')),
     FOREIGN KEY (userId) REFERENCES users(id) ON DELETE SET NULL
 );
+CREATE INDEX IF NOT EXISTS posts_region_id_idx ON posts (region, id DESC);
+
+-- imageUrl에는 업로드 파일 경로(/uploads/파일명)가 저장됩니다.
+-- 기존 샘플 이미지의 HTTPS URL도 이전 데이터 호환을 위해 표시할 수 있습니다.
 
 -- 댓글: 게시물 또는 회원 삭제 시 댓글 제거
 CREATE TABLE IF NOT EXISTS comments (
@@ -59,3 +64,4 @@ COMMIT;
 
 -- SQLite는 별도 CREATE SEQUENCE 대신 INTEGER PRIMARY KEY AUTOINCREMENT로 순번을 생성합니다.
 -- 외래 키 검사는 연결마다 PRAGMA foreign_keys = ON 설정이 필요합니다.
+-- 이전 DB에 posts 테이블이 이미 있다면 앱을 한 번 실행해 region 컬럼을 자동 추가합니다.

@@ -1,8 +1,8 @@
-const getDatabase = require("../config/dbConnect");
-const database = getDatabase();
+const database = require("../config/dbConnect")();
+const REGIONS = ["서울 종로구", "서울 중구", "서울 마포구", "서울 성동구"];
 
 const Post = {
-  findAll({ userId = null, tag = "" } = {}) {
+  findAll({ userId = null, tag = "", region = "" } = {}) {
     const searchTag = tag.trim();
     const posts = database.prepare(`
       SELECT posts.*, users.username AS author,
@@ -11,45 +11,70 @@ const Post = {
         EXISTS(SELECT 1 FROM likes WHERE likes.postId = posts.id AND likes.userId = ?) AS liked
       FROM posts
       LEFT JOIN users ON users.id = posts.userId
-      WHERE (? = '' OR posts.tags LIKE ? OR posts.storeName LIKE ? OR posts.caption LIKE ?)
+      WHERE (? = '' OR posts.region = ?)
+        AND (? = '' OR posts.tags LIKE ? OR posts.storeName LIKE ? OR posts.caption LIKE ?)
       ORDER BY posts.id DESC
-    `).all(userId, searchTag, `%${searchTag}%`, `%${searchTag}%`, `%${searchTag}%`);
+    `).all(userId, region, region, searchTag, `%${searchTag}%`, `%${searchTag}%`, `%${searchTag}%`);
 
     const getComments = database.prepare(`
       SELECT comments.content, comments.createdAt, users.username AS author
       FROM comments JOIN users ON users.id = comments.userId
       WHERE comments.postId = ? ORDER BY comments.id
     `);
-    return posts.map((post) => ({
-      ...post,
-      comments: getComments.all(post.id),
-    }));
+    return posts.map((post) => ({ ...post, comments: getComments.all(post.id) }));
   },
 
-  create({ userId, storeName, imageUrl, caption, tags }) {
-    const cleanStoreName = storeName.trim();
-    const cleanImageUrl = imageUrl.trim();
-    const cleanCaption = caption.trim();
-    const cleanTags = tags.trim();
-    if (!cleanStoreName || !cleanImageUrl || !cleanCaption || !cleanTags) {
-      throw new Error("매장명, 사진 주소, 소개, 해시태그를 모두 입력해 주세요.");
-    }
+  findById(id) {
+    return database.prepare("SELECT id, userId, imageUrl FROM posts WHERE id = ?").get(Number(id)) || null;
+  },
 
-    const parsedUrl = new URL(cleanImageUrl);
-    if (!["http:", "https:"].includes(parsedUrl.protocol)) {
-      throw new Error("사진 주소는 http 또는 https URL이어야 합니다.");
+  create({ userId, storeName, region, imageUrl, caption, tags }) {
+    const clean = {
+      storeName: String(storeName || "").trim(),
+      region: String(region || "").trim(),
+      imageUrl: String(imageUrl || "").trim(),
+      caption: String(caption || "").trim(),
+      tags: String(tags || "").trim(),
+    };
+    if (!clean.storeName || !REGIONS.includes(clean.region) || !clean.imageUrl || !clean.caption || !clean.tags) {
+      throw new Error("가게명, 지역, 사진, 소개와 해시태그를 확인해 주세요.");
     }
-
+    if (!clean.imageUrl.startsWith("/uploads/")) {
+      const url = new URL(clean.imageUrl);
+      if (!["http:", "https:"].includes(url.protocol)) throw new Error("사진 경로가 올바르지 않습니다.");
+    }
     return database.prepare(`
-      INSERT INTO posts (userId, storeName, imageUrl, caption, tags)
-      VALUES (?, ?, ?, ?, ?)
-    `).run(userId, cleanStoreName, cleanImageUrl, cleanCaption, cleanTags);
+      INSERT INTO posts (userId, storeName, region, imageUrl, caption, tags)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `).run(userId, clean.storeName, clean.region, clean.imageUrl, clean.caption, clean.tags);
+  },
+
+  update({ id, userId, storeName, region, imageUrl, caption, tags }) {
+    const existing = this.findById(id);
+    if (!existing) return { status: "not_found" };
+    if (Number(existing.userId) !== Number(userId)) return { status: "forbidden" };
+    const clean = {
+      storeName: String(storeName || "").trim(), region: String(region || "").trim(),
+      caption: String(caption || "").trim(), tags: String(tags || "").trim(),
+    };
+    if (!clean.storeName || !REGIONS.includes(clean.region) || !clean.caption || !clean.tags) throw new Error("가게명, 지역, 소개와 해시태그를 확인해 주세요.");
+    database.prepare(`
+      UPDATE posts SET storeName = ?, region = ?, imageUrl = COALESCE(?, imageUrl), caption = ?, tags = ?
+      WHERE id = ? AND userId = ?
+    `).run(clean.storeName, clean.region, imageUrl || null, clean.caption, clean.tags, Number(id), Number(userId));
+    return { status: "updated", previousImageUrl: existing.imageUrl };
+  },
+
+  deleteById({ id, userId }) {
+    const existing = this.findById(id);
+    if (!existing) return { status: "not_found" };
+    if (Number(existing.userId) !== Number(userId)) return { status: "forbidden" };
+    database.prepare("DELETE FROM posts WHERE id = ? AND userId = ?").run(Number(id), Number(userId));
+    return { status: "deleted", imageUrl: existing.imageUrl };
   },
 
   toggleLike({ postId, userId }) {
-    const existing = database.prepare(
-      "SELECT id FROM likes WHERE postId = ? AND userId = ?"
-    ).get(postId, userId);
+    const existing = database.prepare("SELECT id FROM likes WHERE postId = ? AND userId = ?").get(postId, userId);
     if (existing) {
       database.prepare("DELETE FROM likes WHERE id = ?").run(existing.id);
       return false;
@@ -59,11 +84,9 @@ const Post = {
   },
 
   addComment({ postId, userId, content }) {
-    const cleanContent = content.trim();
+    const cleanContent = String(content || "").trim();
     if (!cleanContent) throw new Error("댓글 내용을 입력해 주세요.");
-    database.prepare(
-      "INSERT INTO comments (postId, userId, content) VALUES (?, ?, ?)"
-    ).run(postId, userId, cleanContent);
+    database.prepare("INSERT INTO comments (postId, userId, content) VALUES (?, ?, ?)").run(postId, userId, cleanContent);
   },
 };
 
