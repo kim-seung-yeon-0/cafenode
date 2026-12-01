@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node app.js",
     "build": "vite build",
-    "report:build": "node scripts/build-report.cjs",
+    "report:build": "node scripts/build-role-report.cjs",
     "dev:server": "node app.js",
     "dev:client": "vite --host 0.0.0.0"
   },
